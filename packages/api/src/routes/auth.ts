@@ -108,6 +108,10 @@ auth.post("/refresh", async (ctx) => {
   })
 
   if (!res.ok) {
+    if (res.status === 401) {
+      return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
+    }
+
     return httpError(ctx, 500, "INTERNAL_ERROR", "Internal server error")
   }
 
