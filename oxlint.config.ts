@@ -1,7 +1,7 @@
 import { defineConfig } from "oxlint"
 
 export default defineConfig({
-  plugins: ["typescript", "import", "promise", "unicorn", "oxc"],
+  plugins: ["typescript", "import", "promise", "unicorn", "oxc", "vue", "eslint"],
   categories: {
     correctness: "error",
     suspicious: "warn",
@@ -28,5 +28,9 @@ export default defineConfig({
 
     "promise/no-return-wrap": "error"
   },
-  ignorePatterns: ["dist", "node_modules"]
+  ignorePatterns: ["dist", "node_modules"],
+  options: {
+    typeAware: true,
+    typeCheck: true
+  }
 })
