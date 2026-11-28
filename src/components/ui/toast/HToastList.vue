@@ -22,8 +22,8 @@ import HToast from "./HToast.vue"
 <style module>
 .portal {
   position: fixed;
-  bottom: var(--spacing-2xl);
   right: var(--spacing-2xl);
+  bottom: var(--spacing-2xl);
 }
 </style>
 

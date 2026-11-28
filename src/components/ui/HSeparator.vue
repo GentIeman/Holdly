@@ -29,46 +29,43 @@ const { orientation = "horizontal" } = defineProps<HSeparatorProps>()
 .separator {
   display: flex;
   align-items: center;
-  border: none;
   margin: 0;
   padding: 0;
-
-  &.separator-horizontal {
-    width: 100%;
-    flex-direction: row;
-  }
-
-  &.separator-vertical {
-    flex-direction: column;
-    height: 100%;
-  }
+  border: none;
 
   .separator-line {
     flex: 1;
     border: none;
   }
 
-  &.separator-horizontal {
-    .separator-line {
-      border-top: 1px solid var(--color-zinc-700);
-    }
-  }
-
-  &.separator-vertical {
-    .separator-line {
-      border-left: 1px solid var(--color-zinc-700);
-    }
-  }
-
   .separator-label {
-    padding: 0 0.75rem;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--color-zinc-200);
     white-space: nowrap;
   }
 
+  &.separator-horizontal {
+    flex-direction: row;
+    width: 100%;
+
+    .separator-line {
+      border-top: 1px solid var(--color-zinc-700);
+    }
+
+    .separator-label {
+      padding: 0 0.75rem;
+    }
+  }
+
   &.separator-vertical {
+    flex-direction: column;
+    height: 100%;
+
+    .separator-line {
+      border-left: 1px solid var(--color-zinc-700);
+    }
+
     .separator-label {
       padding: 0.75rem 0;
     }

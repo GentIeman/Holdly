@@ -49,10 +49,10 @@ defineProps<{
   flex-direction: column;
   gap: var(--spacing-xl);
   padding: 0.875rem;
-  border: 2px solid var(--color-zinc-800);
-  border-radius: var(--radius-xl);
   min-height: 400px;
   max-height: 500px;
+  border: 2px solid var(--color-zinc-800);
+  border-radius: var(--radius-xl);
 
   .header {
     display: flex;
@@ -62,8 +62,8 @@ defineProps<{
     .image {
       width: 100%;
       aspect-ratio: 16 / 9;
-      object-fit: cover;
       border-radius: var(--radius-lg);
+      object-fit: cover;
     }
 
     .domain {
@@ -76,20 +76,20 @@ defineProps<{
 
       .link {
         display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
         overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
       }
     }
   }
 
   .description {
     display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+    color: var(--color-zinc-500);
     text-wrap: pretty;
     overflow: hidden;
-    color: var(--color-zinc-500);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   .footer {

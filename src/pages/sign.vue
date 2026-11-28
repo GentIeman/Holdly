@@ -32,8 +32,8 @@ const isSignIn = ref(true)
 <style scoped>
 .page {
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   height: 100dvh;
 
   .bg-text {
@@ -41,8 +41,8 @@ const isSignIn = ref(true)
     flex-direction: column;
     align-items: center;
     position: absolute;
-    height: 100dvh;
     padding: 2rem;
+    height: 100dvh;
     font-size: 30px;
     color: var(--color-zinc-800);
     user-select: none;
@@ -65,14 +65,14 @@ const isSignIn = ref(true)
   padding: 2.5rem;
   width: 512px;
   height: fit-content;
-  border-radius: var(--radius-xl);
   border: 1px solid var(--color-zinc-700);
+  border-radius: var(--radius-xl);
   backdrop-filter: blur(12px);
 
   .form-footer {
     @media (min-width: 1024px) {
-      padding-left: 0;
       padding-right: 0;
+      padding-left: 0;
     }
   }
 }

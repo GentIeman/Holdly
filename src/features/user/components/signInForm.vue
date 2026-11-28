@@ -95,9 +95,9 @@ async function handleSubmit({ valid }: { valid: boolean }) {
   gap: 1rem;
 
   .title {
-    text-align: center;
     font-size: 1.25rem;
     font-weight: 600;
+    text-align: center;
   }
 }
 </style>

@@ -139,12 +139,12 @@ function onAction(event: AlertDialogActionEvent) {
 
 <style module>
 .dialog {
+  padding: var(--spacing-3xl);
   width: min(90vw, 28rem);
   color: var(--color-zinc-200);
-  background: var(--color-zinc-900);
   border: 1px solid var(--color-zinc-700);
   border-radius: var(--radius-lg);
-  padding: var(--spacing-3xl);
+  background: var(--color-zinc-900);
 
   &::backdrop {
     background: rgba(0, 0, 0, 0.6);

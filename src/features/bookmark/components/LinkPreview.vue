@@ -42,8 +42,8 @@ defineProps<{
   gap: var(--spacing-3xl);
 
   .site {
-    color: var(--color-teal-500);
     font-weight: 700;
+    color: var(--color-teal-500);
   }
 
   .title {

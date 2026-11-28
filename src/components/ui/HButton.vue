@@ -129,22 +129,22 @@ const buttonClass = computed(() => [
   display: inline-flex;
   place-content: center;
   gap: var(--size-gap);
-  font-size: var(--size-font-size);
   padding: var(--size-padding);
-  line-height: var(--size-line-height, var(--size-font-size));
+  font-size: var(--size-font-size);
   font-weight: 500;
+  line-height: var(--size-line-height, var(--size-font-size));
+  color: var(--va-text);
+  text-decoration: none;
+  border: 1px solid var(--va-border);
   border-radius: var(--radius-md);
   background: var(--va-bg);
-  color: var(--va-text);
-  border: 1px solid var(--va-border);
-  cursor: pointer;
-  text-decoration: none;
   transition: background-color 0.2s ease-in;
+  cursor: pointer;
 
   &:hover {
-    background: var(--va-hover-bg);
     color: var(--va-hover-text);
     border-color: var(--va-hover-border);
+    background: var(--va-hover-bg);
   }
 
   &:focus-visible {

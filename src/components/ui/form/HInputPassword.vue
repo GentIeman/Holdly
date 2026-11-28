@@ -45,5 +45,3 @@ const model = defineModel<string>({ default: "" })
 
 const show = ref(false)
 </script>
-
-<style scoped></style>

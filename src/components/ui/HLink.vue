@@ -77,9 +77,9 @@ function handleClick(navigate: ((e?: MouseEvent) => unknown) | undefined, event:
   font-size: var(--font-size-sm);
   font-weight: 500;
   color: var(--color-zinc-300);
-  cursor: pointer;
   text-decoration: none;
   transition: color 0.2s ease;
+  cursor: pointer;
 
   &:hover {
     color: var(--color-zinc-100);
@@ -100,7 +100,7 @@ function handleClick(navigate: ((e?: MouseEvent) => unknown) | undefined, event:
 }
 
 .linkDisabled {
-  cursor: not-allowed;
   opacity: 0.75;
+  cursor: not-allowed;
 }
 </style>

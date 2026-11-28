@@ -92,12 +92,12 @@ function select(item: HDropdownMenuItem) {
 <style module>
 .menu {
   padding: var(--spacing-s);
-  background: var(--color-zinc-900);
-  border: 1px solid var(--color-zinc-700);
-  border-radius: var(--radius-md);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   min-width: 10rem;
   max-width: min(20rem, calc(100vw - 2rem));
+  border: 1px solid var(--color-zinc-700);
+  border-radius: var(--radius-md);
+  background: var(--color-zinc-900);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   animation: menu-in 150ms ease;
 
   .separator {

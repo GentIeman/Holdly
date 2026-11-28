@@ -22,19 +22,19 @@ const { bookmarkLength } = storeToRefs(useBookmarkStore())
 
 <style scoped>
 .main {
-  width: 100%;
-  max-width: var(--container-xl);
   margin: auto;
   padding: 0 var(--spacing-lg);
+  width: 100%;
+  max-width: var(--container-xl);
 }
 
 .bottom-bar {
-  position: fixed;
-  bottom: 0;
-  width: 100%;
   display: grid;
   place-items: center;
+  position: fixed;
+  bottom: 0;
   padding-block: 1.25rem;
+  width: 100%;
   background: linear-gradient(to bottom, transparent, var(--color-zinc-950));
 
   @media (min-width: 640px) {

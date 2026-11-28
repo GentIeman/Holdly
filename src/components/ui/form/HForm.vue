@@ -26,5 +26,3 @@ const emits = defineEmits<{
   submit: [payload: { valid: boolean }]
 }>()
 </script>
-
-<style scoped></style>

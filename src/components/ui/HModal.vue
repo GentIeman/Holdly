@@ -71,13 +71,13 @@ watch(isOpen, (value) => {
 
 <style module>
 .dialog {
+  padding: var(--spacing-3xl);
   width: min(90vw, 28rem);
   max-height: min(90vh, 40rem);
   color: var(--color-zinc-200);
-  background: var(--color-zinc-900);
   border: 1px solid var(--color-zinc-700);
   border-radius: var(--radius-lg);
-  padding: var(--spacing-3xl);
+  background: var(--color-zinc-900);
 
   &::backdrop {
     background: rgba(0, 0, 0, 0.6);
@@ -92,8 +92,8 @@ watch(isOpen, (value) => {
 
     .heading {
       display: grid;
-      gap: var(--spacing-sm);
       flex: 1;
+      gap: var(--spacing-sm);
       min-width: 0;
     }
 
@@ -108,16 +108,16 @@ watch(isOpen, (value) => {
 
     .close {
       display: grid;
+      flex-shrink: 0;
       place-items: center;
       margin-left: auto;
-      flex-shrink: 0;
       padding: var(--spacing-sm);
+      color: var(--color-zinc-400);
       border: 1px solid transparent;
       border-radius: var(--radius-md);
-      color: var(--color-zinc-400);
       background: transparent;
-      cursor: pointer;
       transition: background-color 0.3s ease-out;
+      cursor: pointer;
 
       &:hover {
         color: var(--color-zinc-100);

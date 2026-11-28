@@ -105,18 +105,18 @@ const model = defineModel<string>({ required: true, default: "" })
   }
 
   .required::after {
-    content: " *";
     color: var(--color-rose-500);
+    content: " *";
   }
 
   .input {
     display: flex;
     padding: var(--va-padding, var(--size-padding));
     font-size: var(--size-font-size);
-    border-radius: var(--radius-md);
-    background: var(--va-bg);
     color: var(--va-text);
     border: 1px solid var(--va-border);
+    border-radius: var(--radius-md);
+    background: var(--va-bg);
 
     &:focus-within {
       border-color: var(--va-focus-border);
@@ -126,9 +126,9 @@ const model = defineModel<string>({ required: true, default: "" })
     .control {
       flex: 1;
       min-width: 0;
-      background: transparent;
       border: none;
       outline: none;
+      background: transparent;
 
       &::placeholder {
         color: var(--va-placeholder);

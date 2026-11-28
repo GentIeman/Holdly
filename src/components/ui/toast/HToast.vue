@@ -65,13 +65,13 @@ function stackStyle(i: number) {
   right: 0;
   bottom: 0;
   padding: var(--spacing-lg) var(--spacing-2xl);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  background: color-mix(in srgb, var(--color-zinc-800) 60%, transparent);
-  backdrop-filter: blur(12px);
-  color: var(--color-zinc-200);
   width: max-content;
   max-width: 300px;
+  color: var(--color-zinc-200);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-zinc-800) 60%, transparent);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
   --toast-accent: var(--color-zinc-400);
 
   .content {
@@ -80,13 +80,13 @@ function stackStyle(i: number) {
   }
 
   .close {
-    flex-shrink: 0;
     display: inline-flex;
+    flex-shrink: 0;
     padding: var(--spacing-s);
+    color: var(--color-zinc-400);
     border: none;
     border-radius: var(--radius-sm);
     background: transparent;
-    color: var(--color-zinc-400);
     cursor: pointer;
 
     &:hover {
@@ -97,10 +97,10 @@ function stackStyle(i: number) {
 
   .timer {
     position: absolute;
-    inset-inline-start: 0;
     bottom: 0;
-    height: 3px;
+    inset-inline-start: 0;
     width: 100%;
+    height: 3px;
     background: var(--toast-accent, var(--color-zinc-400));
     opacity: 0.6;
   }

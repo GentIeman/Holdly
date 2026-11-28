@@ -89,10 +89,10 @@ const dropDownMenuItems: HDropdownMenuItem[][] = [
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   gap: 10px;
-  width: 100%;
-  max-width: var(--container-xl);
   margin: auto;
   padding: var(--spacing-lg);
+  width: 100%;
+  max-width: var(--container-xl);
 
   .brand {
     justify-self: start;
