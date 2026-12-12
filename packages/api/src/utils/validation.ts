@@ -8,9 +8,7 @@ export function validate<T extends ZodType, Target extends keyof ValidationTarge
   target: Target,
   schema: T
 ) {
-  return zValidator(target, schema, (result, ctx) => {
-    if (result.success) return
-
-    return httpError(ctx, 400, "VALIDATION_ERROR", "Invalid request")
-  })
+  return zValidator(target, schema, (result, ctx) =>
+    result.success ? undefined : httpError(ctx, 400, "VALIDATION_ERROR", "Invalid request")
+  )
 }

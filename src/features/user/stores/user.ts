@@ -19,8 +19,14 @@ export const useUserStore = defineStore("user", () => {
     user.value = await api<User>("/api/me")
   }
 
+  const logout = async () => {
+    await api("/api/logout", { method: "POST" })
+    user.value = null
+  }
+
   return {
     user,
-    fetchMe
+    fetchMe,
+    logout
   }
 })
