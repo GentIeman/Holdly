@@ -4,27 +4,27 @@ import qs from "qs"
 
 import { getAccessToken } from "../utils/cookies"
 import { httpError } from "../utils/errors"
-import { origin, requestOptions } from "../utils/config"
+import { strapiOrigin, requestOptions } from "../utils/config"
+import { getCurrentUser } from "../utils/user"
 import { validate } from "../utils/validation"
 import { assertSafeExternalHttpUrl, isClientUrlError, readHtml } from "../utils/safeFetch"
 import cleanMetaDataText from "../utils/cleanMetaDataText"
 import {
   bookmarkBodySchema,
   bookmarkParamsSchema,
-  bookmarksQuerySchema,
   linkMetadataQuerySchema
 } from "../schemas/bookmarks"
 
 const bookmarks = new Hono()
 
-bookmarks.get("/bookmarks", validate("query", bookmarksQuerySchema), async (ctx) => {
+bookmarks.get("/bookmarks", async (ctx) => {
   const token = getAccessToken(ctx)
 
-  if (!token) {
-    return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
-  }
+  if (!token) return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
 
-  const { user } = ctx.req.valid("query")
+  const user = await getCurrentUser(token)
+
+  if (!user) return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
 
   const queryString = qs.stringify(
     {
@@ -33,7 +33,7 @@ bookmarks.get("/bookmarks", validate("query", bookmarksQuerySchema), async (ctx)
       filters: {
         user: {
           documentId: {
-            $eq: user
+            $eq: user.documentId
           }
         }
       }
@@ -41,7 +41,7 @@ bookmarks.get("/bookmarks", validate("query", bookmarksQuerySchema), async (ctx)
     { encodeValuesOnly: true }
   )
 
-  const res = await ofetch.raw(origin + `/api/bookmarks?${queryString}`, {
+  const res = await ofetch.raw(strapiOrigin + `/api/bookmarks?${queryString}`, {
     ...requestOptions,
     headers: { Authorization: `Bearer ${token}` }
   })
@@ -66,13 +66,19 @@ bookmarks.post("/bookmark", validate("json", bookmarkBodySchema), async (ctx) =>
     return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
   }
 
+  const user = await getCurrentUser(token)
+
+  if (!user) {
+    return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
+  }
+
   const body = ctx.req.valid("json")
 
-  const res = await ofetch.raw(origin + "/api/bookmarks", {
+  const res = await ofetch.raw(strapiOrigin + "/api/bookmarks", {
     ...requestOptions,
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
-    body: { data: { ...body } }
+    body: { data: { ...body, user: user.documentId } }
   })
 
   if (!res.ok) {
@@ -97,7 +103,7 @@ bookmarks.delete("/bookmark/:id", validate("param", bookmarkParamsSchema), async
 
   const { id } = ctx.req.valid("param")
 
-  const res = await ofetch.raw(origin + `/api/bookmarks/${id}`, {
+  const res = await ofetch.raw(strapiOrigin + `/api/bookmarks/${id}`, {
     ...requestOptions,
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` }
