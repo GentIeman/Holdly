@@ -2,7 +2,7 @@ import { defineStore } from "pinia"
 import { computed, ref } from "vue"
 
 import { api } from "@/utils/api"
-import { type User, useUserStore } from "@/features/user/stores/user"
+import type { User } from "@/features/user/stores/user"
 
 export type Bookmark = {
   documentId: string
@@ -18,19 +18,12 @@ type SaveBookmarkPayload = Pick<Bookmark, "link" | "title"> &
   Partial<Pick<Bookmark, "description" | "preview">>
 
 export const useBookmarkStore = defineStore("bookmark", () => {
-  const userStore = useUserStore()
-
   const bookmarks = ref<Bookmark[]>([])
 
   const bookmarkLength = computed(() => bookmarks.value.length)
 
   const fetchBookmarks = async () => {
-    if (!userStore.user) return
-    bookmarks.value = await api<Bookmark[]>("/api/bookmarks", {
-      query: {
-        user: userStore.user.documentId
-      }
-    })
+    bookmarks.value = await api<Bookmark[]>("/api/bookmarks")
   }
 
   const deleteBookmark = async (id: Bookmark["documentId"]) => {
@@ -42,24 +35,22 @@ export const useBookmarkStore = defineStore("bookmark", () => {
   }
 
   const saveBookmark = async (payload: SaveBookmarkPayload) => {
-    if (!userStore.user) throw new Error("User is not authenticated")
-
     await api<Bookmark>("/api/bookmark", {
       method: "POST",
-      body: {
-        ...payload,
-        user: userStore.user.documentId
-      }
+      body: payload
     })
 
     await fetchBookmarks()
   }
+
+  const clearBookmarks = () => (bookmarks.value = [])
 
   return {
     bookmarks,
     fetchBookmarks,
     deleteBookmark,
     saveBookmark,
+    clearBookmarks,
     bookmarkLength
   }
 })
