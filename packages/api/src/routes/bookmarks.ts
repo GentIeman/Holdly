@@ -5,7 +5,6 @@ import qs from "qs"
 import { getAccessToken } from "../utils/cookies"
 import { httpError } from "../utils/errors"
 import { strapiOrigin, requestOptions } from "../utils/config"
-import { getCurrentUser } from "../utils/user"
 import { validate } from "../utils/validation"
 import { assertSafeExternalHttpUrl, isClientUrlError, readHtml } from "../utils/safeFetch"
 import cleanMetaDataText from "../utils/cleanMetaDataText"
@@ -17,44 +16,34 @@ import {
 
 const bookmarks = new Hono()
 
+type BookmarkResponse<T = unknown> = { data: T }
+
 bookmarks.get("/bookmarks", async (ctx) => {
   const token = getAccessToken(ctx)
 
   if (!token) return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
 
-  const user = await getCurrentUser(token)
-
-  if (!user) return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
-
   const queryString = qs.stringify(
     {
       fields: ["title", "description", "createdAt", "link", "preview"],
-      sort: ["createdAt:desc"],
-      filters: {
-        user: {
-          documentId: {
-            $eq: user.documentId
-          }
-        }
-      }
+      sort: ["createdAt:desc"]
     },
     { encodeValuesOnly: true }
   )
 
-  const res = await ofetch.raw(strapiOrigin + `/api/bookmarks?${queryString}`, {
+  const res = await ofetch.raw<BookmarkResponse>(strapiOrigin + `/api/bookmarks?${queryString}`, {
     ...requestOptions,
     headers: { Authorization: `Bearer ${token}` }
   })
 
   if (!res.ok) {
-    if (res.status === 401) {
-      return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
-    }
+    if (res.status === 401) return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
 
     return httpError(ctx, 500, "INTERNAL_ERROR", "Internal server error")
   }
 
-  const { data } = res._data
+  const data = res._data?.data
+  if (data === undefined) return httpError(ctx, 500, "INTERNAL_ERROR", "Internal server error")
 
   return ctx.json(data)
 })
@@ -66,19 +55,13 @@ bookmarks.post("/bookmark", validate("json", bookmarkBodySchema), async (ctx) =>
     return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
   }
 
-  const user = await getCurrentUser(token)
-
-  if (!user) {
-    return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
-  }
-
   const body = ctx.req.valid("json")
 
-  const res = await ofetch.raw(strapiOrigin + "/api/bookmarks", {
+  const res = await ofetch.raw<BookmarkResponse>(strapiOrigin + "/api/bookmarks", {
     ...requestOptions,
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
-    body: { data: { ...body, user: user.documentId } }
+    body: { data: body }
   })
 
   if (!res.ok) {
@@ -89,7 +72,8 @@ bookmarks.post("/bookmark", validate("json", bookmarkBodySchema), async (ctx) =>
     return httpError(ctx, 500, "INTERNAL_ERROR", "Internal server error")
   }
 
-  const { data } = res._data
+  const data = res._data?.data
+  if (data === undefined) return httpError(ctx, 500, "INTERNAL_ERROR", "Internal server error")
 
   return ctx.json(data)
 })
