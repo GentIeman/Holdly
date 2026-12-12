@@ -2,21 +2,13 @@ import { Hono } from "hono"
 import { ofetch } from "ofetch"
 
 import { loginSchema, registerSchema } from "../schemas/auth"
-import { getAccessToken, getRefreshToken, setAuthCookies } from "../utils/cookies"
+import { clearAuthCookies, getAccessToken, getRefreshToken, setAuthCookies } from "../utils/cookies"
 import { httpError } from "../utils/errors"
-import { origin, requestOptions } from "../utils/config"
+import { strapiOrigin, requestOptions } from "../utils/config"
+import { getCurrentUser, type User } from "../utils/user"
 import { validate } from "../utils/validation"
 
 const auth = new Hono()
-
-type User = {
-  blocked: boolean
-  createdAt: string
-  documentId: string
-  email: string
-  id: number
-  username: string
-}
 
 type AuthResponse = {
   jwt: string
@@ -27,17 +19,19 @@ type AuthResponse = {
 auth.post("/login", validate("json", loginSchema), async (ctx) => {
   const body = ctx.req.valid("json")
 
-  const res = await ofetch.raw<AuthResponse>(origin + "/api/auth/local", {
+  const { ok, _data: data } = await ofetch.raw<AuthResponse>(strapiOrigin + "/api/auth/local", {
     ...requestOptions,
     method: "POST",
     body
   })
 
-  if (!res.ok) {
+  if (!ok) {
     return httpError(ctx, 401, "UNAUTHORIZED", "Invalid credentials")
   }
 
-  const data = res._data as AuthResponse
+  if (!data) {
+    return httpError(ctx, 500, "INTERNAL_ERROR", "Internal server error")
+  }
 
   setAuthCookies(ctx, { accessToken: data.jwt, refreshToken: data.refreshToken })
 
@@ -47,24 +41,27 @@ auth.post("/login", validate("json", loginSchema), async (ctx) => {
 auth.post("/register", validate("json", registerSchema), async (ctx) => {
   const body = ctx.req.valid("json")
 
-  const res = await ofetch.raw<AuthResponse>(origin + "/api/auth/local/register", {
+  const {
+    ok,
+    status,
+    _data: data
+  } = await ofetch.raw<AuthResponse>(strapiOrigin + "/api/auth/local/register", {
     ...requestOptions,
     method: "POST",
     body
   })
 
-  if (!res.ok) {
-    const isClientError = res.status === 400
+  if (!ok) {
+    if (status === 400) {
+      return httpError(ctx, 400, "VALIDATION_ERROR", "Unable to register")
+    }
 
-    return httpError(
-      ctx,
-      isClientError ? 400 : 500,
-      isClientError ? "VALIDATION_ERROR" : "INTERNAL_ERROR",
-      isClientError ? "Unable to register" : "Internal server error"
-    )
+    return httpError(ctx, 500, "INTERNAL_ERROR", "Internal server error")
   }
 
-  const data = res._data as AuthResponse
+  if (!data) {
+    return httpError(ctx, 500, "INTERNAL_ERROR", "Internal server error")
+  }
 
   setAuthCookies(ctx, { accessToken: data.jwt, refreshToken: data.refreshToken })
 
@@ -74,24 +71,19 @@ auth.post("/register", validate("json", registerSchema), async (ctx) => {
 auth.get("/me", async (ctx) => {
   const token = getAccessToken(ctx)
 
-  if (!token) {
-    return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
-  }
+  if (!token) return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
 
-  const res = await ofetch.raw<User>(origin + "/api/users/me", {
-    ...requestOptions,
-    headers: { Authorization: `Bearer ${token}` }
-  })
+  const user = await getCurrentUser(token)
 
-  if (!res.ok) {
-    if (res.status === 401) {
-      return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
-    }
+  if (!user) return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
 
-    return httpError(ctx, 500, "INTERNAL_ERROR", "Internal server error")
-  }
+  return ctx.json(user)
+})
 
-  return ctx.json(res._data as User)
+auth.post("/logout", (ctx) => {
+  clearAuthCookies(ctx)
+
+  return ctx.json({ ok: true })
 })
 
 auth.post("/refresh", async (ctx) => {
@@ -101,21 +93,24 @@ auth.post("/refresh", async (ctx) => {
     return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
   }
 
-  const res = await ofetch.raw<AuthResponse>(origin + "/api/auth/refresh", {
+  const {
+    ok,
+    status,
+    _data: data
+  } = await ofetch.raw<AuthResponse>(strapiOrigin + "/api/auth/refresh", {
     ...requestOptions,
     method: "POST",
     body: { refreshToken }
   })
 
-  if (!res.ok) {
-    if (res.status === 401) {
-      return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
-    }
-
-    return httpError(ctx, 500, "INTERNAL_ERROR", "Internal server error")
+  if (!ok && status === 401) {
+    clearAuthCookies(ctx)
+    return httpError(ctx, 401, "UNAUTHORIZED", "Unauthorized")
   }
 
-  const data = res._data as AuthResponse
+  if (!ok || !data) {
+    return httpError(ctx, 500, "INTERNAL_ERROR", "Internal server error")
+  }
 
   setAuthCookies(ctx, {
     accessToken: data.jwt,
