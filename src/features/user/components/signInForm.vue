@@ -25,7 +25,6 @@
     <HButton
       size="md"
       variant="solid"
-      type="submit"
       label="Continue"
     />
   </HForm>

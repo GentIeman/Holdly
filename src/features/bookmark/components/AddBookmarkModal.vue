@@ -47,7 +47,6 @@
           />
           <HButton
             v-if="loaded"
-            type="submit"
             label="Save"
             variant="solid"
             size="lg"

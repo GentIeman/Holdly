@@ -23,7 +23,7 @@
     />
   </HLink>
   <Button.Root
-    v-else-if="props.type != 'submit'"
+    :type="type"
     v-bind="$attrs"
     :disabled="disabled"
     :class="buttonClass"
@@ -50,28 +50,6 @@
       />
     </Button.Icon>
   </Button.Root>
-  <!-- Button.Root has no type prop   -->
-  <button
-    v-else
-    v-bind="$attrs"
-    :type="props.type"
-    :disabled="disabled"
-    :class="buttonClass"
-  >
-    <HIcon
-      v-if="icon"
-      :icon="icon"
-      :size="size"
-      :class="$style.icon"
-    />
-    <span v-if="label">{{ label }}</span>
-    <HIcon
-      v-if="trailingIcon"
-      :icon="trailingIcon"
-      :size="size"
-      :class="$style.icon"
-    />
-  </button>
 </template>
 
 <script setup lang="ts">

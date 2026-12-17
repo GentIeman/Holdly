@@ -34,7 +34,6 @@
     <HButton
       size="md"
       variant="solid"
-      type="submit"
       label="Sign up"
     />
   </HForm>
